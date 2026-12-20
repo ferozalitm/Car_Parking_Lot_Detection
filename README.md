@@ -22,7 +22,9 @@ The model is a YOLO11s (640x640) detector with a 2-class head. It is trained wit
 ├── tune_count.py      # picks the empty-count confidence threshold on validation
 ├── evaluate.py        # official scorer (provided by examiner)
 ├── score_val.py       # scores validation predictions (provided by examiner)
+├── resize_ckpt_size.py # optional: converts best_state.pt to a smaller FP16 checkpoint
 ├── requirements.txt
+├── vis_bbox/          # example prediction overlays used in the Results section
 ├── yolo11s.pt         # pretrained YOLO11s weights (local copy)
 ├── runs_ignore/best_state.pt   # trained checkpoint (lowest validation loss)
 └── data/              # images/, splits/, labels/, zones/ (examiner layout)
@@ -133,7 +135,58 @@ Runs the same model, zone filter and thresholds as `predict.py` and saves one JP
 
 ---
 
-## 5. Configuration (`config.yaml`)
+## 5. Results
+
+### 5.1 Quantitative results (validation split)
+
+Generate the numbers with:
+```
+python predict.py --split data/splits/val.jsonl --out val_predictions.jsonl
+python score_val.py val_predictions.jsonl
+```
+
+| Metric | Value |
+|---|---|
+| AP (IoU 0.50:0.95, mean of 2 classes, %) | _fill in_ |
+| AP50 (%) | _fill in_ |
+| AP75 (%) | _fill in_ |
+| Bay accuracy | _fill in_ |
+| Empty-count MAE | _fill in_ |
+
+### 5.2 Qualitative results
+
+Predictions drawn by `predict_bbox.py`, saved in `vis_bbox/`. **Red = occupied**, **green = empty**. Each box shows its class and confidence score. The banner at the top of each image shows the predicted `empty_count` and the number of boxes of each class. The images come from both training lots: `pucpr` and `ufpr04`.
+
+**Lot `pucpr`**
+
+| | |
+|---|---|
+| ![pucpr 2012-09-11 15:36:32](vis_bbox/pucpr_2012-09-11_15_36_32.jpg) | ![pucpr 2012-09-11 18:03:58](vis_bbox/pucpr_2012-09-11_18_03_58.jpg) |
+| `pucpr_2012-09-11_15_36_32` | `pucpr_2012-09-11_18_03_58` |
+| ![pucpr 2012-09-19 07:55:52](vis_bbox/pucpr_2012-09-19_07_55_52.jpg) | ![pucpr 2012-10-16 13:38:42](vis_bbox/pucpr_2012-10-16_13_38_42.jpg) |
+| `pucpr_2012-09-19_07_55_52` | `pucpr_2012-10-16_13_38_42` |
+| ![pucpr 2012-11-09 18:42:06](vis_bbox/pucpr_2012-11-09_18_42_06.jpg) | |
+| `pucpr_2012-11-09_18_42_06` | |
+
+**Lot `ufpr04`**
+
+| | |
+|---|---|
+| ![ufpr04 2012-12-20 10:00:04](vis_bbox/ufpr04_2012-12-20_10_00_04.jpg) | ![ufpr04 2012-12-20 14:30:09](vis_bbox/ufpr04_2012-12-20_14_30_09.jpg) |
+| `ufpr04_2012-12-20_10_00_04` | `ufpr04_2012-12-20_14_30_09` |
+| ![ufpr04 2012-12-26 16:35:13](vis_bbox/ufpr04_2012-12-26_16_35_13.jpg) | ![ufpr04 2013-01-15 19:56:58](vis_bbox/ufpr04_2013-01-15_19_56_58.jpg) |
+| `ufpr04_2012-12-26_16_35_13` | `ufpr04_2013-01-15_19_56_58` |
+| ![ufpr04 2013-01-22 21:00:16](vis_bbox/ufpr04_2013-01-22_21_00_16.jpg) | |
+| `ufpr04_2013-01-22_21_00_16` | |
+
+To reproduce them:
+```
+python predict_bbox.py --split data/splits/val.jsonl --out_dir vis_bbox
+```
+
+---
+
+## 6. Configuration (`config.yaml`)
 
 Everything is set from the config file. These are the sections and keys the code reads:
 
@@ -155,7 +208,7 @@ Notes:
 
 ---
 
-## 6. Limitations
+## 7. Limitations
 
 - **Loss hook depends on the Ultralytics version.** It is written for the 8.3.x `v8DetectionLoss` (`.bce` and `.stride`). It raises an error if the anchor count or loss internals differ. Keep to `ultralytics<8.4`.
 - **Checkpoint choice.** The checkpoint is selected by validation loss, which is only a proxy for COCO AP. Check AP with `score_val.py`.
