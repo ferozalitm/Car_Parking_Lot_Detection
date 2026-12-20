@@ -147,11 +147,11 @@ python score_val.py val_predictions.jsonl
 
 | Metric | Value |
 |---|---|
-| AP (IoU 0.50:0.95, mean of 2 classes, %) | _fill in_ |
-| AP50 (%) | _fill in_ |
-| AP75 (%) | _fill in_ |
-| Bay accuracy | _fill in_ |
-| Empty-count MAE | _fill in_ |
+| AP (IoU 0.50:0.95, mean of 2 classes, %) | 95.2 |
+| AP50 (%) | 98.9 |
+| AP75 (%) | 98.9 |
+| Bay accuracy | 99.9 |
+| Empty-count MAE | 0.19 |
 
 ### 5.2 Qualitative results
 
